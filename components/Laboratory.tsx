@@ -1439,10 +1439,20 @@ const arcPages = [
 ];
 
 function ArcExplorer({ pageIndex, onBack, onPageChange }: { pageIndex: number; onBack: () => void; onPageChange: (index: number) => void }) {
+  const [overview, setOverview] = useState(true);
   const page = arcPages[pageIndex] ?? arcPages[0];
   const reduceMotion = useReducedMotion();
-  return <motion.section key={page.slug} className="case-study" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={reduceMotion ? { duration: 0 } : { duration: 0.35 }}>
+  if (overview) return <motion.section className="case-study arc-overview" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={reduceMotion ? { duration: 0 } : { duration: 0.35 }}>
     <button className="back" onClick={onBack}>← RETURN TO EXPERIMENT GRID</button>
+    <p className="eyebrow">EXP_002 / CYRUS RESEARCH RECORD</p>
+    <h2>ARC-AGI-3<br />GRAPH EXPLORER</h2>
+    <p className="case-dek arc-page-summary">A solo study of graph search on instruction-free puzzle games—and an honest record of its limits.</p>
+    <div className="arc-page-links"><a href="https://github.com/Pushpak-Cyrus/arc-agi-3-graph-explorer" target="_blank" rel="noreferrer">REPOSITORY ↗</a><a href="https://doi.org/10.5281/zenodo.24982382" target="_blank" rel="noreferrer">ZENODO EVIDENCE ↗</a><a href="https://orcid.org/0009-0004-3637-6760" target="_blank" rel="noreferrer">ORCID ↗</a></div>
+    <div className="arc-overview-grid">{arcPages.map((item, index) => <button key={item.slug} onClick={() => { onPageChange(index); setOverview(false); }}><span>{String(index + 1).padStart(2, "0")}</span><strong>{item.title}</strong><small>{item.summary}</small><i>OPEN PAGE ↗</i></button>)}</div>
+    <footer className="arc-page-footer"><span>CYRUS / 14 DECEMBER 2026</span><a href="https://github.com/Pushpak-Cyrus/arc-agi-3-graph-explorer" target="_blank" rel="noreferrer">GITHUB</a><a href="https://doi.org/10.5281/zenodo.24982382" target="_blank" rel="noreferrer">ZENODO DOI</a></footer>
+  </motion.section>;
+  return <motion.section key={page.slug} className="case-study" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={reduceMotion ? { duration: 0 } : { duration: 0.35 }}>
+    <button className="back" onClick={() => setOverview(true)}>← ALL CYRUS PAGES</button>
     <p className="eyebrow">CYRUS / {String(pageIndex + 1).padStart(2, "0")} OF 09</p>
     <h2>{page.title}</h2>
     <p className="case-dek arc-page-summary">{page.summary}</p>

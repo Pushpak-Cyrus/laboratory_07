@@ -1,0 +1,10 @@
+.arc-overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-left:1px solid var(--line);border-top:1px solid var(--line)}
+.arc-overview-grid button{min-width:0;min-height:210px;padding:22px;text-align:left;background:var(--void);border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;align-items:flex-start;gap:12px;color:var(--text);cursor:pointer}
+.arc-overview-grid button>span{color:var(--lime);font:11px 'DM Mono',monospace;letter-spacing:.08em}
+.arc-overview-grid strong{font:400 27px 'Instrument Serif',serif}
+.arc-overview-grid small{font:14px/1.6 Manrope,sans-serif;color:#aeb5ad}
+.arc-overview-grid i{margin-top:auto;color:var(--lime);font:10px 'DM Mono',monospace;letter-spacing:.08em;font-style:normal}
+.arc-overview-grid button:hover,.arc-overview-grid button:focus-visible{background:rgba(201,220,104,.055);outline:1px solid var(--lime);outline-offset:-1px}
+.arc-overview-grid button:focus-visible{z-index:1}
+@media(max-width:850px){.arc-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.arc-overview-grid{grid-template-columns:1fr}.arc-overview-grid button{min-height:170px;padding:18px}.arc-overview-grid strong{font-size:25px}}
