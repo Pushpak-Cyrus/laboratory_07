@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import {
   discoveryNodes,
+  archiveGroups,
   experiments,
   notebookEntries,
   observationSteps,
@@ -32,7 +33,19 @@ const navLabels = {
   contact: "CONTACT",
 };
 
+const domainSections: Record<"AI" | "VISION" | "DATA" | "SYSTEMS" | "CREATE", readonly Section[]> = {
+  AI: ["observe", "experiments"],
+  VISION: ["experiments"],
+  DATA: ["experiments", "notebook"],
+  SYSTEMS: ["experiments", "archive"],
+  CREATE: ["observe"],
+};
+
 type Section = (typeof nav)[number];
+
+function formatClock(date = new Date()) {
+  return new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(date);
+}
 
 function isSection(value: string): value is Section {
   return (nav as readonly string[]).includes(value);
@@ -82,15 +95,17 @@ function MagneticButton({
   );
 }
 
-function ResearchTrail({ trail }: { trail: string[] }) {
+function ResearchTrail({ trail, onNavigate, onHome }: { trail: string[]; onNavigate: (section: Section) => void; onHome: () => void }) {
+  const visible = trail.slice(-4);
   return (
     <div className="research-trail" aria-live="polite">
       <p className="panel-label">TRACE / CURRENT SESSION</p>
       <div className="research-trail__items">
-        {trail.map((item, index) => (
+        {trail.length > visible.length && <span className="research-trail__ellipsis" aria-label="Earlier visited sections">…</span>}
+        {visible.map((item, index) => (
           <span key={`${item}-${index}`}>
-            {item}
-            {index < trail.length - 1 ? <i>→</i> : null}
+            <button type="button" className={index === visible.length - 1 ? "current" : ""} aria-current={index === visible.length - 1 ? "page" : undefined} onClick={() => item === "ENTRY" ? onHome() : isSection(item.toLowerCase()) && onNavigate(item.toLowerCase() as Section)}>{item}</button>
+            {index < visible.length - 1 ? <i aria-hidden="true">→</i> : null}
           </span>
         ))}
       </div>
@@ -114,20 +129,39 @@ export function Laboratory() {
   const [arcPage, setArcPage] = useState(0);
   const [hasNavigated, setHasNavigated] = useState(false);
   const [showTerminalHint, setShowTerminalHint] = useState(false);
+  const [clockTime, setClockTime] = useState("--:--");
   const [trail, setTrail] = useState<string[]>(["ENTRY"]);
   const [sessionEvents, setSessionEvents] = useState<SessionEvent[]>([
-    { time: "20:41", type: "SYSTEM", message: "SESSION INITIALIZED" },
-    { time: "20:42", type: "NODE", message: "RESEARCH NODE 07 ACTIVE" },
+    { time: "--:--", type: "SYSTEM", message: "SESSION INITIALIZED" },
+    { time: "--:--", type: "NODE", message: "RESEARCH NODE 07 ACTIVE" },
   ]);
 
   const reduceMotion = useReducedMotion();
   const sectionRef = useRef<HTMLDivElement>(null);
 
+  useEffect(() => {
+    const updateClock = () => setClockTime(formatClock());
+    updateClock();
+    const timer = window.setInterval(updateClock, 30_000);
+    const timestamp = formatClock();
+    setSessionEvents((events) => events.map((event) => ({ ...event, time: timestamp })));
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    if (caseStudy && caseStudyProject === "viriditas") {
+      document.title = "VIRIDITAS Case Study — LABORATORY_07";
+    } else if (caseStudy) {
+      document.title = `${arcPages[arcPage]?.title ?? "CYRUS"} — ARC-AGI-3 Graph Explorer — LABORATORY_07`;
+    } else if (entered) {
+      document.title = `${navLabels[section]} — LABORATORY_07`;
+    } else {
+      document.title = "THE EXPERIMENT — LABORATORY_07";
+    }
+  }, [arcPage, caseStudy, caseStudyProject, entered, section]);
+
   const addEvent = (type: string, message: string) => {
-    const time = new Date().toLocaleTimeString([], {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
+    const time = formatClock();
 
     setSessionEvents((prev) => [{ time, type, message }, ...prev].slice(0, 5));
   };
@@ -279,6 +313,8 @@ export function Laboratory() {
             }}
             onStatus={() => setStatusOpen(!statusOpen)}
             statusOpen={statusOpen}
+            clockTime={clockTime}
+            onArcCase={() => { setEntered(true); setCaseStudyProject("arc-explorer"); setCaseStudy(true); setHasNavigated(true); }}
             onCase={() => {
               setEntered(true);
               setCaseStudy(true);
@@ -310,7 +346,14 @@ export function Laboratory() {
               }}
             />
 
-            <ResearchTrail trail={trail} />
+            <ResearchTrail trail={trail} onNavigate={go} onHome={() => {
+              setTerminalOpen(false);
+              setCaseStudy(false);
+              setEntered(false);
+              setHasNavigated(false);
+              setTrail(["ENTRY"]);
+              window.history.pushState(null, "", window.location.pathname + window.location.search);
+            }} />
 
             {!hasNavigated && (
               <section className="lab-intro">
@@ -346,9 +389,7 @@ export function Laboratory() {
               ) : (
                 <SectionView
                   section={section}
-                  onCase={() => setCaseStudy(true)}
                   onProjectCase={(project) => { setCaseStudyProject(project); setCaseStudy(true); }}
-                  onNavigate={go}
                 />
               )}
             </div>
@@ -363,6 +404,7 @@ export function Laboratory() {
           <Terminal
             onClose={() => setTerminalOpen(false)}
             onNavigate={go}
+            onOpenProject={(project) => { setTerminalOpen(false); setCaseStudyProject(project); setCaseStudy(true); setHasNavigated(true); }}
           />
         )}
       </AnimatePresence>
@@ -394,6 +436,8 @@ function Entry({
   onStatus,
   statusOpen,
   onCase,
+  onArcCase,
+  clockTime,
   sessionEvents,
 }: {
   onEnter: () => void;
@@ -401,6 +445,8 @@ function Entry({
   onStatus: () => void;
   statusOpen: boolean;
   onCase: () => void;
+  onArcCase: () => void;
+  clockTime: string;
   sessionEvents: SessionEvent[];
 }) {
   const [focus, setFocus] = useState<"AI" | "VISION" | "DATA" | "SYSTEMS" | "CREATE" | null>(null);
@@ -488,7 +534,7 @@ function Entry({
 
           <nav className="entry-nav">
             {nav.map((item, index) => (
-              <button onClick={() => onNavigate(item)} key={item}>
+              <button className={activeDomain && domainSections[activeDomain.id].includes(item) ? "domain-match" : ""} onClick={() => onNavigate(item)} key={item}>
                 <i>0{index + 1}</i>
 
                 <span>
@@ -527,6 +573,14 @@ function Entry({
             reveal how ideas move from observation into form.
           </p>
 
+          <p className="entry-identity">Pushpak Kumar <span>—</span> exploring AI, computer vision, and systems through experiments.</p>
+
+          <button className="entry-feature" type="button" onClick={onArcCase}>
+            <span>FEATURED STUDY / EXP_002</span>
+            <strong>ARC-AGI-3 GRAPH EXPLORER</strong>
+            <small>25-game local empirical study · OPEN CASE STUDY ↗</small>
+          </button>
+
           <MagneticButton
             className="enter-button"
             onClick={onEnter}
@@ -546,6 +600,7 @@ function Entry({
           <Environment
             condition={activeDomain?.condition ?? "CURIOUS"}
             mode={activeDomain?.mode ?? "EXPLORATION"}
+            time={clockTime}
           />
           <LiveFeed events={sessionEvents} />
 
@@ -723,9 +778,11 @@ function Orbital({
 function Environment({
   condition,
   mode,
+  time,
 }: {
   condition?: string;
   mode?: string;
+  time: string;
 }) {
   return (
     <div className="environment">
@@ -734,10 +791,7 @@ function Environment({
       <div>
         <span>TIME</span>
         <b>
-          {new Date().toLocaleTimeString([], {
-            hour: "2-digit",
-            minute: "2-digit",
-          })}
+          {time}
         </b>
       </div>
 
@@ -827,14 +881,10 @@ function Header({
 
 function SectionView({
   section,
-  onCase,
   onProjectCase,
-  onNavigate,
 }: {
   section: Section;
-  onCase: () => void;
   onProjectCase: (project: "viriditas" | "arc-explorer") => void;
-  onNavigate: (section: Section) => void;
 }) {
   const [selectedStep, setSelectedStep] = useState(0);
   const [copyState, setCopyState] = useState<"idle" | "copying" | "copied">("idle");
@@ -920,21 +970,22 @@ function SectionView({
           <p className="panel-label">NOW</p>
 
           <div className="profile-now-row">
-            <span>LEARNING</span>
-            <strong>Machine Learning</strong>
-          </div>
-          <div className="profile-now-row">
             <span>BUILDING</span>
-            <strong>VIRIDITAS</strong>
+            <button type="button" className="profile-project-link" onClick={() => onProjectCase("viriditas")}>VIRIDITAS ↗ <small>ecological vision and field sensing</small></button>
           </div>
           <div className="profile-now-row">
-            <span>EXPLORING</span>
-            <strong>Computer Vision</strong>
+            <span>EVALUATING</span>
+            <strong>Instruction-free graph exploration and reset dynamics</strong>
           </div>
           <div className="profile-now-row">
-            <span>DOCUMENTING</span>
-            <strong>The process</strong>
+            <span>STUDYING</span>
+            <strong>State representation and local-first telemetry</strong>
           </div>
+          <div className="profile-now-row">
+            <span>WRITING</span>
+            <strong>Evaluation, failure logs, and experimental provenance</strong>
+          </div>
+          <p className="profile-background">Recent work spans an ecological vision project and a graph-search study of ARC-AGI-3.</p>
         </motion.div>
 
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ ...reveal, delay: 0.2 }}>
@@ -967,7 +1018,7 @@ function SectionView({
 
           <div>
             <p>
-              {profile.role} {profile.statement}
+              Every system starts as a pattern noticed in the field before it becomes code or a paper. This observatory maps how raw observations mature into testable hypotheses—and how work across AI, computer vision, and data systems connects.
             </p>
 
             <dl>
@@ -998,13 +1049,12 @@ function SectionView({
           <strong>{activeStep.step}</strong>
           <br />
           {activeStep.description}
+          <small>{activeStep.trace}</small>
         </motion.div>
 
         <DiscoveryMap
-          onViriditas={() => {
-            onNavigate("experiments");
-            setTimeout(onCase, 100);
-          }}
+          onViriditas={() => onProjectCase("viriditas")}
+          onArc={() => onProjectCase("arc-explorer")}
         />
       </motion.section>
     );
@@ -1032,7 +1082,7 @@ function SectionView({
           className={`experiment-grid ${
             liveExperiments.length === 1
               ? "experiment-grid--single"
-              : ""
+              : liveExperiments.length === 2 ? "experiment-grid--two" : ""
           }`}
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
@@ -1135,12 +1185,15 @@ function SectionView({
           and small tools that continue to influence the work.
         </motion.p>
 
-        <motion.div className="archive-stamp" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ ...reveal, delay: 0.16 }}>
-          ARCHIVE
-          <br />
-          <b>COLLECTING / CURATING</b>
-          <br />
-          WORK IN PROGRESS
+        <motion.div className="archive-groups" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ ...reveal, delay: 0.16 }}>
+          {archiveGroups.map((group, groupIndex) => <section className="archive-group" key={group.title}>
+            <p className="panel-label">0{groupIndex + 1} / {group.title}</p>
+            {group.items.map((item) => <article className="archive-item" key={item.title}>
+              <a href={item.href} target="_blank" rel="noreferrer noopener">{item.title} <span aria-hidden="true">↗</span></a>
+              <small>{item.detail}</small>
+              <p>{item.why}</p>
+            </article>)}
+          </section>)}
         </motion.div>
       </motion.section>
     );
@@ -1242,6 +1295,18 @@ function SectionView({
           <span className="channel-name">LinkedIn</span>
           <span className="channel-arrow">↗</span>
         </a>
+
+        <a className="contact-channel" href={socialLinks.orcid} target="_blank" rel="noreferrer noopener" aria-label="Open Pushpak Kumar ORCID profile in a new tab">
+          <span className="channel-mark" aria-hidden="true">iD</span>
+          <span className="channel-name">ORCID</span>
+          <span className="channel-arrow">↗</span>
+        </a>
+
+        <a className="contact-channel" href={socialLinks.zenodo} target="_blank" rel="noreferrer noopener" aria-label="Open the CYRUS evidence archive on Zenodo in a new tab">
+          <span className="channel-mark" aria-hidden="true">Z</span>
+          <span className="channel-name">Zenodo</span>
+          <span className="channel-arrow">↗</span>
+        </a>
       </motion.div>
 
       <motion.div className="contact-meta" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ ...settle, delay: 0.26 }}>
@@ -1260,8 +1325,10 @@ function SectionView({
 
 function DiscoveryMap({
   onViriditas,
+  onArc,
 }: {
   onViriditas: () => void;
+  onArc: () => void;
 }) {
   const [active, setActive] = useState<string | null>(null);
   const reduceMotion = useReducedMotion();
@@ -1287,6 +1354,11 @@ function DiscoveryMap({
             ? `${current.label} connects to ${current.links.length} active research threads.`
             : "Hover or focus a node to reveal its connections."}
         </p>
+        {current && <div className="discovery-connections"><span className="panel-label">CONNECTED NODES</span><div>{current.links.map((id) => {
+          const connected = discoveryNodes.find((node) => node.id === id)!;
+          const openProject = id === "viriditas" ? onViriditas : id === "arc-explorer" ? onArc : undefined;
+          return <button type="button" key={id} onClick={() => openProject ? openProject() : setActive(id)}>{connected.label} {openProject ? "↗" : "·"}</button>;
+        })}</div></div>}
       </div>
 
       <motion.div
@@ -1295,6 +1367,13 @@ function DiscoveryMap({
         animate={{ opacity: 1, y: 0 }}
         transition={reduceMotion ? { duration: 0 } : { duration: 0.45, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
       >
+        <svg className="map-edges" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          {discoveryNodes.flatMap((node) => node.links.filter((id) => node.id < id).map((id) => {
+            const target = discoveryNodes.find((item) => item.id === id)!;
+            const highlighted = active === node.id || active === id || (!!current && current.links.includes(node.id) && current.links.includes(id));
+            return <line key={`${node.id}-${id}`} x1={node.x} y1={node.y} x2={target.x} y2={target.y} className={highlighted ? "highlighted" : ""} />;
+          }))}
+        </svg>
         {discoveryNodes.map((node, index) => (
           <motion.button
             style={{
@@ -1303,10 +1382,11 @@ function DiscoveryMap({
             }}
             onMouseEnter={() => setActive(node.id)}
             onFocus={() => setActive(node.id)}
-            onMouseLeave={() => setActive(null)}
             onClick={
               node.id === "viriditas"
                 ? onViriditas
+                : node.id === "arc-explorer"
+                ? onArc
                 : () => setActive(node.id)
             }
             className={`map-node ${
@@ -1317,6 +1397,8 @@ function DiscoveryMap({
                 : ""
             }`}
             key={node.id}
+            aria-pressed={active === node.id}
+            aria-label={node.id === "viriditas" ? "Open the VIRIDITAS case study" : node.id === "arc-explorer" ? "Open the ARC-AGI-3 Graph Explorer case study" : `Show connections for ${node.label}`}
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={reduceMotion ? { duration: 0 } : { duration: 0.25, delay: index * 0.04, ease: [0.22, 1, 0.36, 1] }}
@@ -1468,12 +1550,15 @@ function ArcExplorer({ pageIndex, onBack, onPageChange }: { pageIndex: number; o
 function Terminal({
   onClose,
   onNavigate,
+  onOpenProject,
 }: {
   onClose: () => void;
   onNavigate: (section: Section) => void;
+  onOpenProject: (project: "viriditas" | "arc-explorer") => void;
 }) {
   const [lines, setLines] = useState([
     "LABORATORY_07 terminal — type ‘help’ for available commands.",
+    "Available commands: help, ls, open viriditas, open cyrus, contact, clear.",
   ]);
 
   const [value, setValue] = useState("");
@@ -1491,7 +1576,6 @@ function Terminal({
       notebook: "notebook",
       archive: "archive",
       contact: "contact",
-      viriditas: "experiments",
     };
 
     if (command === "clear") {
@@ -1500,8 +1584,10 @@ function Terminal({
       setLines((prev) => [
         ...prev,
         "> help",
-        "help · profile · observe · experiments · notebook · archive · contact · status · trace · viriditas · clear",
+        "help · ls · profile · observe · experiments · notebook · archive · contact · status · trace · open viriditas · open cyrus · clear",
       ]);
+    } else if (command === "ls") {
+      setLines((prev) => [...prev, "> ls", "PROFILE · OBSERVATORY · EXPERIMENTS · NOTEBOOK · ARCHIVE · CONTACT", "PROJECTS · VIRIDITAS · CYRUS"]);
     } else if (command === "status") {
       setLines((prev) => [
         ...prev,
@@ -1518,12 +1604,13 @@ function Terminal({
         "CURRENT SESSION",
         "ENTRY → OBSERVE → VISION → VIRIDITAS",
       ]);
-    } else if (command === "viriditas") {
-      onNavigate("experiments");
+    } else if (command === "viriditas" || command === "open viriditas" || command === "open cyrus") {
+      const project = command === "open cyrus" ? "arc-explorer" : "viriditas";
+      onOpenProject(project);
       setLines((prev) => [
         ...prev,
-        "> viriditas",
-        "OPENING EXP_001 / VIRIDITAS...",
+        `> ${command}`,
+        project === "viriditas" ? "OPENING EXP_001 / VIRIDITAS..." : "OPENING EXP_002 / CYRUS...",
       ]);
     } else if (routes[command]) {
       onNavigate(routes[command]);

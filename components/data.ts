@@ -10,7 +10,34 @@ export const profile = {
 export const socialLinks = {
   github: "https://github.com/Pushpak-Cyrus",
   linkedin: "https://www.linkedin.com/in/pushpak-kumar-cyrus/",
+  orcid: "https://orcid.org/0009-0004-3637-6760",
+  zenodo: "https://doi.org/10.5281/zenodo.24982382",
 };
+
+export const archiveGroups = [
+  {
+    title: "FOUNDATIONAL PAPERS",
+    items: [
+      { title: "On the Measure of Intelligence", detail: "François Chollet · 2019", href: "https://arxiv.org/abs/1911.01547", why: "A framing for evaluating skill acquisition and generalization." },
+      { title: "ARC-AGI-3 Benchmark", detail: "ARC Prize", href: "https://arcprize.org/arc-agi/3", why: "The benchmark context for CYRUS’s interactive exploration study." },
+    ],
+  },
+  {
+    title: "METHODS & PROVENANCE",
+    items: [
+      { title: "CYRUS Graph Explorer", detail: "Source code and run ledger", href: "https://github.com/Pushpak-Cyrus/arc-agi-3-graph-explorer", why: "Makes the agent implementation and experiment records inspectable." },
+      { title: "CYRUS Evidence Archive", detail: "Zenodo · DOI 10.5281/zenodo.24982382", href: "https://doi.org/10.5281/zenodo.24982382", why: "Preserves the evaluation artifacts with a citable identifier." },
+    ],
+  },
+  {
+    title: "INSTRUMENTS & STACK",
+    items: [
+      { title: "Python", detail: "Language documentation", href: "https://docs.python.org/3/", why: "The implementation language used in the graph-exploration experiments." },
+      { title: "NetworkX", detail: "Graph analysis library", href: "https://networkx.org/documentation/stable/", why: "A reference for graph concepts and analysis patterns; not listed as a CYRUS dependency." },
+      { title: "PyTorch", detail: "Machine learning framework", href: "https://pytorch.org/docs/stable/", why: "A reference for learned model workflows; not listed as a CYRUS dependency." },
+    ],
+  },
+];
 
 export type ResearchDomain = {
   id: "AI" | "VISION" | "DATA" | "SYSTEMS" | "CREATE";
@@ -90,26 +117,32 @@ export const observationSteps = [
   {
     step: "OBSERVATION",
     description: "Start with what is actually visible.",
+    trace: "In CYRUS, the reset behavior at action count zero changed how a run had to be interpreted.",
   },
   {
     step: "QUESTION",
     description: "Turn curiosity into something testable.",
+    trace: "CYRUS asked how far graph exploration could go in instruction-free ARC-AGI-3 games.",
   },
   {
     step: "EVIDENCE",
     description: "Use data, references, and results to constrain the answer.",
+    trace: "The CYRUS run ledger ties evaluation results to run IDs, source tags, and commits.",
   },
   {
     step: "EXPERIMENT",
     description: "Build something that can challenge the assumption.",
+    trace: "A breadth-first oracle provided a diagnostic path-length comparison for three games.",
   },
   {
     step: "INTERPRETATION",
     description: "Ask what the result actually means.",
+    trace: "The search-order change completed the same number of games but had a lower mean scorecard.",
   },
   {
     step: "FORM",
     description: "Turn the useful insight into a system, interface, or artifact.",
+    trace: "The CYRUS repository and evidence archive preserve code, runs, and documented limits.",
   },
 ];
 

@@ -1,0 +1,49 @@
+.research-trail__items{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.research-trail__items>span{display:inline-flex;align-items:center;gap:10px}
+.research-trail__items button{border:0;background:none;padding:3px 0;color:var(--muted);font:10px 'DM Mono',monospace;letter-spacing:.1em}
+.research-trail__items button:hover,.research-trail__items button:focus-visible,.research-trail__items button.current{color:var(--lime)}
+.research-trail__items .research-trail__ellipsis{color:var(--muted);font:12px 'DM Mono',monospace}
+.entry-identity{max-width:540px;margin:13px 0 0;color:#b6bcb4;font:12px/1.6 'DM Mono',monospace;letter-spacing:.02em}
+.entry-identity span{color:var(--lime)}
+.entry-feature{display:grid;gap:7px;width:min(100%,560px);margin-top:25px;padding:13px 15px;border:1px solid var(--line);border-left:2px solid var(--lime);background:rgba(255,255,255,.018);text-align:left}
+.entry-feature:hover,.entry-feature:focus-visible{background:rgba(184,216,107,.055);border-color:var(--lime-dim)}
+.entry-feature>span,.entry-feature>small{color:var(--muted);font:9px 'DM Mono',monospace;letter-spacing:.08em}
+.entry-feature strong{font:400 22px 'Instrument Serif',serif;color:var(--ink)}
+.entry-feature>small{color:var(--lime)}
+.entry-nav button.domain-match{color:var(--lime);border-top-color:var(--lime-dim);background:rgba(184,216,107,.035)}
+.profile-project-link{justify-self:start;border:0;background:none;padding:0;color:var(--lime);font:500 14px Manrope,sans-serif;text-align:left}
+.profile-project-link small{display:block;margin-top:4px;color:#a8afa7;font:11px/1.5 Manrope,sans-serif}
+.profile-background{margin:20px 0 0;padding-top:15px;border-top:1px solid var(--line);max-width:600px;color:#a8afa7;font-size:13px;line-height:1.7}
+.research-process-copy small{display:block;margin-top:10px;color:#a8afa7;font:13px/1.65 Manrope,sans-serif}
+.map-canvas{isolation:isolate}
+.map-edges{position:absolute;inset:0;width:100%;height:100%;z-index:0;overflow:visible;pointer-events:none}
+.map-edges line{stroke:rgba(168,214,114,.14);stroke-width:.22;vector-effect:non-scaling-stroke;transition:stroke .2s ease,opacity .2s ease}
+.map-edges line.highlighted{stroke:rgba(168,214,114,.92);stroke-width:.8}
+.map-node{z-index:1}
+.discovery-connections{margin-top:18px}
+.discovery-connections>div{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.discovery-connections button{border:1px solid var(--line);background:transparent;padding:5px 7px;color:#c5cbc4;font:9px 'DM Mono',monospace}
+.discovery-connections button:hover,.discovery-connections button:focus-visible{border-color:var(--lime);color:var(--lime)}
+.experiment-grid--two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.archive-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin-top:45px;background:var(--line);border:1px solid var(--line)}
+.archive-group{min-width:0;padding:20px;background:var(--void)}
+.archive-group>.panel-label{min-height:32px;color:var(--lime);font-size:9px;line-height:1.6}
+.archive-item{padding:18px 0;border-top:1px solid var(--line)}
+.archive-item>a{display:inline;color:var(--ink);font:400 23px/1.1 'Instrument Serif',serif;text-decoration:none}
+.archive-item>a span{color:var(--lime);font:12px 'DM Mono',monospace}
+.archive-item>a:hover,.archive-item>a:focus-visible{color:var(--lime)}
+.archive-item>small{display:block;margin-top:8px;color:#a8afa7;font:10px/1.5 'DM Mono',monospace}
+.archive-item>p{margin:9px 0 0;color:#c0c6be;font:12px/1.65 Manrope,sans-serif}
+.contact-secondary{grid-template-columns:repeat(4,minmax(0,1fr))}
+.contact-secondary .panel-label{grid-column:1/-1}
+.contact-secondary .channel-mark:not(:has(svg)){font:600 15px 'DM Mono',monospace;color:var(--lime)}
+.contact-channel:nth-of-type(1) .channel-name::after{content:'RESEARCH / CODE'}
+.contact-channel:nth-of-type(2) .channel-name::after{content:'PROFESSIONAL / CONNECT'}
+.contact-channel:nth-of-type(3) .channel-name::after{content:'RESEARCHER ID'}
+.contact-channel:nth-of-type(4) .channel-name::after{content:'OPEN EVIDENCE'}
+.terminal-lines .terminal-command-help{color:#a8afa7}
+.terminal-toggle{padding:8px}
+.terminal-toggle span{display:inline-block}
+.terminal-toggle::after{content:'OPEN COMMAND LINE';display:block;margin-top:4px;color:#a8afa7;font:8px 'DM Mono',monospace;letter-spacing:.06em}
+@media(max-width:850px){.archive-groups{grid-template-columns:1fr}.archive-group{padding:18px}.archive-group>.panel-label{min-height:0}.contact-secondary{grid-template-columns:repeat(2,minmax(0,1fr))}.entry-feature{margin-top:20px}.entry-identity{font-size:11px}.experiment-grid--two{grid-template-columns:1fr}}
+@media(max-width:520px){.research-trail__items{gap:6px}.research-trail__items>span{gap:6px}.research-trail__items button{font-size:9px}.entry-feature strong{font-size:20px}.discovery-connections button{font-size:8px}.archive-item>a{font-size:21px}.terminal-toggle::after{font-size:7px}}
