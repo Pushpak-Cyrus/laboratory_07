@@ -1062,7 +1062,7 @@ function SectionView({
               {experiment.id === "viriditas" ? (
                 <button onClick={onCase}>OPEN CASE STUDY →</button>
               ) : (
-                <a className="project-link" href={experiment.href} target="_blank" rel="noreferrer">OPEN REPOSITORY ↗</a>
+                <button onClick={() => { setActiveProject("arc-explorer"); onCase(); }}>OPEN CASE STUDY →</button>
               )}
             </motion.article>
           ))}
