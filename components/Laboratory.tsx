@@ -1054,9 +1054,11 @@ function SectionView({
                 ))}
               </ul>
 
-              <button onClick={onCase}>
-                OPEN CASE STUDY →
-              </button>
+              {experiment.id === "viriditas" ? (
+                <button onClick={onCase}>OPEN CASE STUDY →</button>
+              ) : (
+                <a className="project-link" href={experiment.href} target="_blank" rel="noreferrer">OPEN REPOSITORY ↗</a>
+              )}
             </motion.article>
           ))}
         </motion.div>
@@ -1096,10 +1098,7 @@ function SectionView({
               <h3>{entry.title}</h3>
 
               <p>{entry.excerpt}</p>
-
-              <span className="draft-status">
-                DRAFT / FULL NOTE PENDING
-              </span>
+              <span className="draft-status">DRAFT / FULL NOTE PENDING</span>
             </motion.article>
           ))}
         </motion.div>
@@ -1380,15 +1379,16 @@ function Viriditas({
       <motion.h2 style={{ overflow: "hidden" }} initial={{ clipPath: "inset(0% 100% 0% 0%)" }} animate={{ clipPath: "inset(0% 0% 0% 0%)" }} transition={{ ...(reduceMotion ? { duration: 0 } : { duration: 0.45, ease: [0.22, 1, 0.36, 1] }), delay: 0.08 }}>VIRIDITAS</motion.h2>
 
       <motion.p className="case-dek" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ ... (reduceMotion ? { duration: 0 } : { duration: 0.45, ease: [0.22, 1, 0.36, 1] }), delay: 0.12 }}>
-        A research record for a computer-vision investigation.
-        Verified documentation will be added as the study is
-        prepared for publication.
+        An experimental agent that explores unseen interactive grid games by
+        building and searching a graph of observed states. The repository
+        documents the implementation, diagnostic oracle, reset-control failure,
+        and local evaluation results.
       </motion.p>
 
       <motion.div className="case-meta" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ ... (reduceMotion ? { duration: 0 } : { duration: 0.45, ease: [0.22, 1, 0.36, 1] }), delay: 0.16 }}>
-        <span>DOMAIN / COMPUTER VISION</span>
-        <span>STATE / DOCUMENTING</span>
-        <span>METHOD / IN REVIEW</span>
+        <span>DOMAIN / INTERACTIVE REASONING</span>
+        <span>LANGUAGE / PYTHON</span>
+        <a href="https://github.com/Pushpak-Cyrus/arc-agi-3-graph-explorer" target="_blank" rel="noreferrer">SOURCE / GITHUB ↗</a>
       </motion.div>
 
       <motion.div className="case-grid" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ ... (reduceMotion ? { duration: 0 } : { duration: 0.45, ease: [0.22, 1, 0.36, 1] }), delay: 0.2 }}>
@@ -1580,7 +1580,7 @@ function ContactForm() {
     return (
       <div className="transmission-sent">
         <p className="panel-label">TRANSMISSION RECEIVED</p>
-        <p>Thanks — that's landed in the inbox. I'll get back to you.</p>
+        <p>Thanks — that&apos;s landed in the inbox. I&apos;ll get back to you.</p>
         <button
           type="button"
           className="text-button"

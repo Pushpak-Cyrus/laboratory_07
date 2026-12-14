@@ -115,14 +115,14 @@ export const observationSteps = [
 
 export const experiments = [
   { id: "viriditas", code: "EXP_001", title: "VIRIDITAS", type: "Computer vision / research", summary: "A study in seeing the living world more clearly.", tags: ["Vision", "Data", "Ecology"], status: "ACTIVE" },
-  { id: "future-02", code: "EXP_002", title: "UNNAMED SIGNAL", type: "Future experiment", summary: "DRAFT / CONCEPT", tags: ["Systems", "Prototype"], status: "DRAFT", visible: false },
+  { id: "arc-agi-3-graph-explorer", code: "EXP_002", title: "ARC-AGI-3 GRAPH EXPLORER", type: "Agent research / state-space search", summary: "A graph-based agent for unseen interactive grid games, with oracle diagnostics and a candid 25-game evaluation.", tags: ["Python", "Search", "Graph exploration", "Evaluation"], status: "RESEARCH COMPLETE", href: "https://github.com/Pushpak-Cyrus/arc-agi-3-graph-explorer", visible: true },
   { id: "future-03", code: "EXP_003", title: "FIELD NOTES", type: "Future experiment", summary: "DRAFT / DORMANT", tags: ["Creative tech"], status: "DRAFT", visible: false },
 ];
 
 export const notebookEntries = [
-  { id: "observation-before-optimization", date: "FIELD NOTE / 001", title: "Observation before optimization", excerpt: "The full note is being prepared.", visible: true, published: false, type: "OBSERVATION", status: "DOCUMENTING" },
+  { id: "observation-before-optimization", date: "FIELD NOTE / 001", title: "Observation before optimization", excerpt: "The full note is being prepared.", visible: false, published: false, type: "OBSERVATION", status: "DOCUMENTING" },
   { id: "what-failure-teaches", date: "FIELD NOTE / 002", title: "What failure teaches", excerpt: "The full note is being prepared.", visible: true, published: false, type: "FAILURE", status: "UNRESOLVED" },
-  { id: "signal-noise", date: "FIELD NOTE / 003", title: "Signal / noise", excerpt: "The full note is being prepared.", visible: true, published: false, type: "REFLECTION", status: "ACTIVE" },
+  { id: "signal-noise", date: "FIELD NOTE / 003", title: "Signal / noise", excerpt: "The full note is being prepared.", visible: false, published: false, type: "REFLECTION", status: "ACTIVE" },
 ];
 
 export const discoveryNodes = [
@@ -133,4 +133,5 @@ export const discoveryNodes = [
   { id: "systems", label: "SYSTEMS", x: 79, y: 67, links: ["ml", "creative"] },
   { id: "creative", label: "CREATIVE TECH", x: 35, y: 74, links: ["systems", "viriditas"] },
   { id: "viriditas", label: "VIRIDITAS", x: 54, y: 62, links: ["ai", "vision", "data", "creative"] },
+  { id: "arc-explorer", label: "ARC GRAPH EXPLORER", x: 20, y: 56, links: ["ai", "ml", "systems"] },
 ];
