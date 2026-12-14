@@ -1424,12 +1424,13 @@ function Viriditas({
 
 function ArcExplorer({ onBack }: { onBack: () => void }) {
   const sections = [
-    ["THE QUESTION", "Can a general state graph help an agent explore unseen interactive grid games without game-specific strategies?"],
-    ["METHOD", "The agent represents observations as states and actions as graph edges. It tries untested actions, then replays known paths after resets to reach the shallowest frontier."],
-    ["DIAGNOSTIC ORACLE", "A breadth-first oracle clones game states to estimate short solution paths. It is a development diagnostic only; the evaluated agent never calls it."],
-    ["RESET BUG", "A control-flow issue could send repeated RESET actions before replaying to a frontier. It affected 8 of 25 games; correcting it increased the solved-game count from 3 to 5."],
-    ["25-GAME RESULTS", "On 25 cached layouts, with one seed per game and a 5,000-action budget, the default search solved the first level in 5 games. Mean scorecard: 0.0556%. With iterative deepening and widening, it also solved 5 games; mean scorecard: 0.0032%."],
-    ["LIMITATIONS", "All layouts were visible during development, so there is no clean held-out evaluation. Results are local, not competition results; there is one layout and one seed per game. The search-order change did not show an improvement in this run."],
+    ["THE QUESTION", "I started CYRUS to see how far a simple graph-based explorer could go on ARC-AGI-3 games without instructions. Building on the published graph-exploration approach by Rudakov, Shock, and Cowley, I wanted to find where it breaks and record what others can learn. The challenge interested me because it makes exploration itself the problem."],
+    ["APPROACH", "The agent hashes each game frame with the status area masked, builds a graph of states and actions, and searches the frontier. After RESET it replays a known path to return to a frontier. A separate breadth-first oracle clones game states to compare the agent’s search with shorter paths. The oracle is diagnostic only; it is never called by the agent. I’m proudest of using that comparison to make the search gap visible."],
+    ["RESET BUG", "The engine can restart the whole game when RESET is sent at action count zero, and RESET itself counts as an action. Finding this changed how I read the results: I stopped trusting numbers I could not trace to a specific run. The records do not establish that this fix alone raised the score."],
+    ["25-GAME RESULTS", "Across 25 cached game layouts, the default search completed the first level in 5 games (5 of 25). Its mean scorecard was 0.0556%. This was a local evaluation, not an official leaderboard result. Each game used one layout and one seed, with a 5,000-action budget; there was no clean held-out set."],
+    ["WHAT DIDN’T WORK", "The search-order change did not improve the overall result. Budget-aware attempt caps (E5) were not testable: the detector matched the true level limit within 10% in only 10 of 15 games, below the pre-declared threshold of 12. The LLM goal-heuristic and mushroom-body modules gave no usable gain. Replay after RESET diverged in 7–17% of cases, for unresolved reasons."],
+    ["WHAT I LEARNED", "Next time I will decide how to evaluate before building; check reset and scoring rules on day one; pre-declare success thresholds; log every run with its commit; and stop adding features when evaluation shows they are not helping."],
+    ["AUTHORSHIP", "A solo project: I led the design, experiments, and analysis. I used OpenAI Codex, GitHub Copilot, and Claude for coding, experiment planning, and drafting; I directed the work and take responsibility for it."],
   ];
   const reduceMotion = useReducedMotion();
   return <motion.section className="case-study" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={reduceMotion ? { duration: 0 } : { duration: 0.45 }}>
