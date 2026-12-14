@@ -3,6 +3,7 @@ import "./globals.css";
 import "./profile.css";
 import "./polish.css";
 import "./project-card.css";
+import "./arc-pages.css";
 
 export const metadata: Metadata = { title: "LABORATORY_07 — THE EXPERIMENT", description: "A personal research laboratory." };
 

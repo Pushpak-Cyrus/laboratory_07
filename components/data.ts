@@ -115,7 +115,7 @@ export const observationSteps = [
 
 export const experiments = [
   { id: "viriditas", code: "EXP_001", title: "VIRIDITAS", type: "Computer vision / research", summary: "A study in seeing the living world more clearly.", tags: ["Vision", "Data", "Ecology"], status: "ACTIVE" },
-  { id: "arc-agi-3-graph-explorer", code: "EXP_002", title: "ARC-AGI-3 GRAPH EXPLORER", type: "Agent research / state-space search", summary: "A graph-based agent for unseen interactive grid games, with oracle diagnostics and a candid 25-game evaluation.", tags: ["Python", "Search", "Graph exploration", "Evaluation"], status: "RESEARCH COMPLETE", href: "https://github.com/Pushpak-Cyrus/arc-agi-3-graph-explorer", visible: true },
+  { id: "arc-agi-3-graph-explorer", code: "EXP_002", title: "ARC-AGI-3 GRAPH EXPLORER", type: "Agent research / state-space search", summary: "I tested how far graph exploration could go on puzzle games without instructions—and documented where it broke.", tags: ["Python", "Search", "Graph exploration", "Evaluation"], status: "RESEARCH COMPLETE", href: "https://github.com/Pushpak-Cyrus/arc-agi-3-graph-explorer", visible: true },
   { id: "future-03", code: "EXP_003", title: "FIELD NOTES", type: "Future experiment", summary: "DRAFT / DORMANT", tags: ["Creative tech"], status: "DRAFT", visible: false },
 ];
 
