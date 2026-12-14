@@ -159,12 +159,18 @@ export const notebookEntries = [
 ];
 
 export const discoveryNodes = [
-  { id: "ai", label: "AI", x: 15, y: 30, links: ["vision", "ml", "viriditas"] },
-  { id: "vision", label: "COMPUTER VISION", x: 39, y: 18, links: ["ai", "data", "viriditas"] },
-  { id: "ml", label: "MACHINE LEARNING", x: 55, y: 43, links: ["ai", "data", "systems"] },
-  { id: "data", label: "DATA", x: 72, y: 25, links: ["vision", "ml", "viriditas"] },
-  { id: "systems", label: "SYSTEMS", x: 79, y: 67, links: ["ml", "creative"] },
-  { id: "creative", label: "CREATIVE TECH", x: 35, y: 74, links: ["systems", "viriditas"] },
-  { id: "viriditas", label: "VIRIDITAS", x: 54, y: 62, links: ["ai", "vision", "data", "creative"] },
-  { id: "arc-explorer", label: "ARC GRAPH EXPLORER", x: 20, y: 56, links: ["ai", "ml", "systems"] },
+  { id: "ai", kind: "domain", label: "AI", summary: "Exploring learning systems, pattern discovery, and machine reasoning.", x: 15, y: 30, links: ["vision", "ml", "viriditas", "arc-explorer"] },
+  { id: "vision", kind: "domain", label: "COMPUTER VISION", summary: "Studying visual patterns while keeping data quality and human judgment in view.", x: 39, y: 18, links: ["ai", "data", "viriditas"] },
+  { id: "ml", kind: "domain", label: "MACHINE LEARNING", summary: "Connecting model behavior to evaluation, representation, and the evidence behind a result.", x: 55, y: 43, links: ["ai", "data", "systems", "viriditas", "arc-explorer"] },
+  { id: "data", kind: "domain", label: "DATA", summary: "Treating collection, labels, preprocessing, and leakage checks as research decisions.", x: 72, y: 25, links: ["vision", "ml", "viriditas", "systems"] },
+  { id: "systems", kind: "domain", label: "SYSTEMS", summary: "Building technical structures that keep experiments and their provenance understandable.", x: 79, y: 67, links: ["ml", "creative", "data", "arc-explorer"] },
+  { id: "creative", kind: "domain", label: "CREATIVE TECH", summary: "Using interfaces and visual communication to make complex work easier to explore.", x: 35, y: 74, links: ["systems", "viriditas"] },
+  { id: "viriditas", kind: "project", label: "VIRIDITAS", summary: "A computer-vision study of ecological imagery; several methods remain undocumented.", x: 54, y: 62, links: ["ai", "vision", "data", "creative", "ml"] },
+  { id: "arc-explorer", kind: "project", label: "ARC GRAPH EXPLORER", summary: "A local study of graph search on instruction-free ARC-AGI-3 games.", x: 20, y: 56, links: ["ai", "ml", "systems"] },
 ];
+
+export const discoveryNotebookLinks: Record<string, string[]> = {
+  ai: ["what-failure-teaches"],
+  ml: ["what-failure-teaches"],
+  systems: ["what-failure-teaches"],
+};

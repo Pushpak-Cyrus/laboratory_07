@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import {
   discoveryNodes,
+  discoveryNotebookLinks,
   archiveGroups,
   experiments,
   notebookEntries,
@@ -51,6 +52,13 @@ function isSection(value: string): value is Section {
   return (nav as readonly string[]).includes(value);
 }
 
+function parseHashRoute(): { section: Section; project?: "viriditas" | "arc-explorer" } | null {
+  const [sectionPart, projectPart] = window.location.hash.replace(/^#/, "").split("/");
+  if (sectionPart === "experiments" && projectPart === "viriditas") return { section: "experiments", project: "viriditas" };
+  if (sectionPart === "experiments" && projectPart === "arc-agi-3") return { section: "experiments", project: "arc-explorer" };
+  return isSection(sectionPart) ? { section: sectionPart } : null;
+}
+
 function mark(text: string) {
   return <span className="mark">{text}</span>;
 }
@@ -95,7 +103,7 @@ function MagneticButton({
   );
 }
 
-function ResearchTrail({ trail, onNavigate, onHome }: { trail: string[]; onNavigate: (section: Section) => void; onHome: () => void }) {
+function ResearchTrail({ trail, onNavigate, onHome, onProject }: { trail: string[]; onNavigate: (section: Section) => void; onHome: () => void; onProject: (project: "viriditas" | "arc-explorer") => void }) {
   const visible = trail.slice(-4);
   return (
     <div className="research-trail" aria-live="polite">
@@ -104,7 +112,7 @@ function ResearchTrail({ trail, onNavigate, onHome }: { trail: string[]; onNavig
         {trail.length > visible.length && <span className="research-trail__ellipsis" aria-label="Earlier visited sections">…</span>}
         {visible.map((item, index) => (
           <span key={`${item}-${index}`}>
-            <button type="button" className={index === visible.length - 1 ? "current" : ""} aria-current={index === visible.length - 1 ? "page" : undefined} onClick={() => item === "ENTRY" ? onHome() : isSection(item.toLowerCase()) && onNavigate(item.toLowerCase() as Section)}>{item}</button>
+            <button type="button" className={index === visible.length - 1 ? "current" : ""} aria-current={index === visible.length - 1 ? "page" : undefined} onClick={() => item === "ENTRY" ? onHome() : item === "VIRIDITAS" ? onProject("viriditas") : item === "CYRUS" ? onProject("arc-explorer") : isSection(item.toLowerCase()) && onNavigate(item.toLowerCase() as Section)}>{item}</button>
             {index < visible.length - 1 ? <i aria-hidden="true">→</i> : null}
           </span>
         ))}
@@ -175,23 +183,32 @@ export function Laboratory() {
   };
 
   useEffect(() => {
-    const hash = window.location.hash.replace("#", "");
-    if (isSection(hash)) {
+    const route = parseHashRoute();
+    if (route) {
       setEntered(true);
       setHasNavigated(true);
-      setSection(hash);
-      setTrail(["ENTRY", hash.toUpperCase()]);
+      setSection(route.section);
+      if (route.project) {
+        setCaseStudyProject(route.project);
+        setCaseStudy(true);
+        setTrail(["ENTRY", "EXPERIMENTS", route.project === "viriditas" ? "VIRIDITAS" : "CYRUS"]);
+      } else {
+        setTrail(["ENTRY", route.section.toUpperCase()]);
+      }
     }
   }, []);
 
   useEffect(() => {
     const handlePopState = () => {
-      const hash = window.location.hash.replace("#", "");
-      if (isSection(hash)) {
+      const route = parseHashRoute();
+      if (route) {
         setEntered(true);
         setHasNavigated(true);
-        setSection(hash);
+        setSection(route.section);
+        setCaseStudy(!!route.project);
+        if (route.project) setCaseStudyProject(route.project);
       } else {
+        setCaseStudy(false);
         setEntered(false);
         setHasNavigated(false);
         setTrail(["ENTRY"]);
@@ -219,6 +236,34 @@ export function Laboratory() {
         block: "start",
       });
     }, 20);
+  };
+
+  const openProjectCase = (project: "viriditas" | "arc-explorer") => {
+    const projectLabel = project === "viriditas" ? "VIRIDITAS" : "CYRUS";
+    const routeSlug = project === "viriditas" ? "viriditas" : "arc-agi-3";
+    setEntered(true);
+    setHasNavigated(true);
+    setSection("experiments");
+    setCaseStudyProject(project);
+    setCaseStudy(true);
+    addTrail("EXPERIMENTS");
+    addTrail(projectLabel);
+    addEvent("CASE", `${projectLabel} OPENED`);
+    window.history.pushState(null, "", `#experiments/${routeSlug}`);
+    window.setTimeout(() => sectionRef.current?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }), 20);
+  };
+
+  const returnToExperiments = () => {
+    setCaseStudy(false);
+    setSection("experiments");
+    setHasNavigated(true);
+    addTrail("EXPERIMENTS");
+    window.history.pushState(null, "", "#experiments");
+  };
+
+  const openNotebookEntry = (entryId: string) => {
+    go("notebook");
+    window.setTimeout(() => document.getElementById(entryId)?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" }), 120);
   };
 
   useEffect(() => {
@@ -314,13 +359,8 @@ export function Laboratory() {
             onStatus={() => setStatusOpen(!statusOpen)}
             statusOpen={statusOpen}
             clockTime={clockTime}
-            onArcCase={() => { setEntered(true); setCaseStudyProject("arc-explorer"); setCaseStudy(true); setHasNavigated(true); }}
-            onCase={() => {
-              setEntered(true);
-              setCaseStudy(true);
-              setHasNavigated(true);
-              addEvent("CASE", "VIRIDITAS OPENED");
-            }}
+            onArcCase={() => openProjectCase("arc-explorer")}
+            onCase={() => openProjectCase("viriditas")}
             sessionEvents={sessionEvents}
           />
         ) : (
@@ -346,7 +386,7 @@ export function Laboratory() {
               }}
             />
 
-            <ResearchTrail trail={trail} onNavigate={go} onHome={() => {
+            <ResearchTrail trail={trail} onNavigate={go} onProject={openProjectCase} onHome={() => {
               setTerminalOpen(false);
               setCaseStudy(false);
               setEntered(false);
@@ -382,14 +422,15 @@ export function Laboratory() {
             <div ref={sectionRef}>
               {caseStudy ? (
                 caseStudyProject === "viriditas" ? (
-                  <Viriditas onBack={() => setCaseStudy(false)} />
+                  <Viriditas onBack={returnToExperiments} />
                 ) : (
-                  <ArcExplorer pageIndex={arcPage} onBack={() => setCaseStudy(false)} onPageChange={setArcPage} />
+                  <ArcExplorer pageIndex={arcPage} onBack={returnToExperiments} onPageChange={setArcPage} />
                 )
               ) : (
                 <SectionView
                   section={section}
-                  onProjectCase={(project) => { setCaseStudyProject(project); setCaseStudy(true); }}
+                  onProjectCase={openProjectCase}
+                  onOpenNotebook={openNotebookEntry}
                 />
               )}
             </div>
@@ -404,7 +445,7 @@ export function Laboratory() {
           <Terminal
             onClose={() => setTerminalOpen(false)}
             onNavigate={go}
-            onOpenProject={(project) => { setTerminalOpen(false); setCaseStudyProject(project); setCaseStudy(true); setHasNavigated(true); }}
+            onOpenProject={(project) => { setTerminalOpen(false); openProjectCase(project); }}
           />
         )}
       </AnimatePresence>
@@ -882,9 +923,11 @@ function Header({
 function SectionView({
   section,
   onProjectCase,
+  onOpenNotebook,
 }: {
   section: Section;
   onProjectCase: (project: "viriditas" | "arc-explorer") => void;
+  onOpenNotebook: (entryId: string) => void;
 }) {
   const [selectedStep, setSelectedStep] = useState(0);
   const [copyState, setCopyState] = useState<"idle" | "copying" | "copied">("idle");
@@ -1055,6 +1098,7 @@ function SectionView({
         <DiscoveryMap
           onViriditas={() => onProjectCase("viriditas")}
           onArc={() => onProjectCase("arc-explorer")}
+          onOpenNotebook={onOpenNotebook}
         />
       </motion.section>
     );
@@ -1148,6 +1192,7 @@ function SectionView({
           {visibleEntries.map((entry, index) => (
             <motion.article
               key={entry.id}
+              id={entry.id}
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ ...reveal, delay: 0.14 + index * 0.05 }}
@@ -1326,16 +1371,46 @@ function SectionView({
 function DiscoveryMap({
   onViriditas,
   onArc,
+  onOpenNotebook,
 }: {
   onViriditas: () => void;
   onArc: () => void;
+  onOpenNotebook: (entryId: string) => void;
 }) {
-  const [active, setActive] = useState<string | null>(null);
+  const [hovered, setHovered] = useState<string | null>(null);
+  const [focused, setFocused] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | null>(null);
   const reduceMotion = useReducedMotion();
+  const activeId = focused ?? hovered ?? selected;
+  const activeNode = discoveryNodes.find((node) => node.id === activeId);
+  const selectedNode = discoveryNodes.find((node) => node.id === selected && node.kind === "domain");
+  const edges: { source: (typeof discoveryNodes)[number]; target: (typeof discoveryNodes)[number] }[] = [];
+  const seenEdges = new Set<string>();
+  for (const node of discoveryNodes) {
+    for (const linkedId of node.links) {
+      const linkedNode = discoveryNodes.find((candidate) => candidate.id === linkedId);
+      if (!linkedNode) continue;
+      const source = node.id < linkedNode.id ? node : linkedNode;
+      const target = node.id < linkedNode.id ? linkedNode : node;
+      const key = `${source.id}:${target.id}`;
+      if (!seenEdges.has(key)) {
+        seenEdges.add(key);
+        edges.push({ source, target });
+      }
+    }
+  }
+  const linkedNotes = selectedNode
+    ? notebookEntries.filter((entry) => entry.visible && (discoveryNotebookLinks[selectedNode.id] ?? []).includes(entry.id))
+    : [];
 
-  const current = discoveryNodes.find(
-    (node) => node.id === active
-  );
+  const activateNode = (node: (typeof discoveryNodes)[number]) => {
+    if (node.kind === "project") {
+      if (node.id === "viriditas") onViriditas();
+      if (node.id === "arc-explorer") onArc();
+      return;
+    }
+    setSelected((current) => current === node.id ? null : node.id);
+  };
 
   return (
     <motion.div
@@ -1350,15 +1425,10 @@ function DiscoveryMap({
         </p>
 
         <p>
-          {current
-            ? `${current.label} connects to ${current.links.length} active research threads.`
+          {activeNode
+            ? `${activeNode.label} connects to ${activeNode.links.length} research threads.`
             : "Hover or focus a node to reveal its connections."}
         </p>
-        {current && <div className="discovery-connections"><span className="panel-label">CONNECTED NODES</span><div>{current.links.map((id) => {
-          const connected = discoveryNodes.find((node) => node.id === id)!;
-          const openProject = id === "viriditas" ? onViriditas : id === "arc-explorer" ? onArc : undefined;
-          return <button type="button" key={id} onClick={() => openProject ? openProject() : setActive(id)}>{connected.label} {openProject ? "↗" : "·"}</button>;
-        })}</div></div>}
       </div>
 
       <motion.div
@@ -1368,37 +1438,40 @@ function DiscoveryMap({
         transition={reduceMotion ? { duration: 0 } : { duration: 0.45, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
       >
         <svg className="map-edges" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          {discoveryNodes.flatMap((node) => node.links.filter((id) => node.id < id).map((id) => {
-            const target = discoveryNodes.find((item) => item.id === id)!;
-            const highlighted = active === node.id || active === id || (!!current && current.links.includes(node.id) && current.links.includes(id));
-            return <line key={`${node.id}-${id}`} x1={node.x} y1={node.y} x2={target.x} y2={target.y} className={highlighted ? "highlighted" : ""} />;
-          }))}
+          {edges.map(({ source, target }) => {
+            const highlighted = !!activeId && (activeId === source.id || activeId === target.id);
+            return <line key={`${source.id}-${target.id}`} x1={source.x} y1={source.y} x2={target.x} y2={target.y} stroke={!activeId ? "rgba(168, 214, 114, 0.14)" : highlighted ? "#a8d672" : "rgba(168, 214, 114, 0.05)"} strokeWidth={!activeId ? 1 : highlighted ? 1.5 : 1} strokeDasharray={activeId && highlighted ? "none" : "3 3"} style={{ transition: "stroke 200ms ease, opacity 200ms ease" }} />;
+          })}
         </svg>
         {discoveryNodes.map((node, index) => (
           <motion.button
+            type="button"
+            role="button"
+            tabIndex={0}
             style={{
               left: `${node.x}%`,
               top: `${node.y}%`,
             }}
-            onMouseEnter={() => setActive(node.id)}
-            onFocus={() => setActive(node.id)}
-            onClick={
-              node.id === "viriditas"
-                ? onViriditas
-                : node.id === "arc-explorer"
-                ? onArc
-                : () => setActive(node.id)
-            }
+            onMouseEnter={() => setHovered(node.id)}
+            onMouseLeave={() => setHovered((current) => current === node.id ? null : current)}
+            onFocus={() => setFocused(node.id)}
+            onBlur={() => setFocused((current) => current === node.id ? null : current)}
+            onClick={() => activateNode(node)}
             className={`map-node ${
-              active === node.id ? "active" : ""
+              activeId === node.id ? "active" : ""
             } ${
-              active && current?.links.includes(node.id)
+              activeNode && (activeNode.links.includes(node.id) || node.links.includes(activeNode.id))
                 ? "linked"
+                : ""
+            } ${
+              activeId && activeId !== node.id && !(activeNode?.links.includes(node.id) || node.links.includes(activeId))
+                ? "dimmed"
                 : ""
             }`}
             key={node.id}
-            aria-pressed={active === node.id}
-            aria-label={node.id === "viriditas" ? "Open the VIRIDITAS case study" : node.id === "arc-explorer" ? "Open the ARC-AGI-3 Graph Explorer case study" : `Show connections for ${node.label}`}
+            data-hint={node.kind === "project" ? "OPEN EXPERIMENT ↗" : undefined}
+            aria-pressed={node.kind === "domain" ? selected === node.id : undefined}
+            aria-label={node.kind === "project" ? `Open the ${node.label} case study` : `Inspect ${node.label} connections`}
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={reduceMotion ? { duration: 0 } : { duration: 0.25, delay: index * 0.04, ease: [0.22, 1, 0.36, 1] }}
@@ -1410,6 +1483,21 @@ function DiscoveryMap({
           </motion.button>
         ))}
       </motion.div>
+
+      {selectedNode && <section className="discovery-inspector" aria-labelledby="discovery-inspector-heading" aria-live="polite">
+        <div className="discovery-inspector__heading">
+          <div><p className="panel-label">NODE INSPECTOR / {selectedNode.id.toUpperCase()}</p><h3 id="discovery-inspector-heading">{selectedNode.label}</h3></div>
+          <button type="button" onClick={() => setSelected(null)}>CLEAR SELECTION <span aria-hidden="true">[×]</span></button>
+        </div>
+        <p className="discovery-inspector__summary">{selectedNode.summary}</p>
+        <div className="discovery-inspector__links">
+          {selectedNode.links.map((id) => discoveryNodes.find((node) => node.id === id && node.kind === "project")).filter((node): node is (typeof discoveryNodes)[number] => !!node).map((project) => (
+            <button type="button" key={project.id} onClick={() => project.id === "viriditas" ? onViriditas() : onArc()}>{project.label} / OPEN CASE STUDY ↗</button>
+          ))}
+          {linkedNotes.map((entry) => <button type="button" key={entry.id} onClick={() => onOpenNotebook(entry.id)}>{entry.title} / NOTEBOOK ↗</button>)}
+          {selectedNode.links.filter((id) => discoveryNodes.some((node) => node.id === id && node.kind === "project")).length === 0 && linkedNotes.length === 0 && <span className="discovery-inspector__empty">NO PUBLISHED PROJECT OR NOTE LINKED YET</span>}
+        </div>
+      </section>}
     </motion.div>
   );
 }
