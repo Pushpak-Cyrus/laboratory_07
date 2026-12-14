@@ -12,6 +12,7 @@ import {
   socialLinks,
 } from "./data";
 import { GithubContribution } from "./GithubContribution";
+import { ArcVisuals } from "./ArcVisuals";
 
 const nav = [
   "profile",
@@ -1457,6 +1458,7 @@ function ArcExplorer({ pageIndex, onBack, onPageChange }: { pageIndex: number; o
     <h2>{page.title}</h2>
     <p className="case-dek arc-page-summary">{page.summary}</p>
     <div className="arc-page-links"><a href="https://github.com/Pushpak-Cyrus/arc-agi-3-graph-explorer" target="_blank" rel="noreferrer">REPOSITORY ↗</a><a href="https://doi.org/10.5281/zenodo.24982382" target="_blank" rel="noreferrer">ZENODO EVIDENCE ↗</a><a href="https://orcid.org/0009-0004-3637-6760" target="_blank" rel="noreferrer">ORCID ↗</a></div>
+    <ArcVisuals slug={page.slug} />
     <div className="arc-page-content">{page.sections.map(([heading, body], index) => <article key={heading}><span>{String(index + 1).padStart(2, "0")}</span><h3>{heading}</h3><p>{body}</p></article>)}</div>
     <nav className="arc-page-nav" aria-label="CYRUS pages">{pageIndex > 0 ? <button onClick={() => onPageChange(pageIndex - 1)}>← {arcPages[pageIndex - 1].title}</button> : <span />}{pageIndex < arcPages.length - 1 ? <button onClick={() => onPageChange(pageIndex + 1)}>{arcPages[pageIndex + 1].title} →</button> : <button onClick={onBack}>BACK TO EXPERIMENTS →</button>}</nav>
     <footer className="arc-page-footer"><span>CYRUS / 14 DECEMBER 2026</span><a href="https://github.com/Pushpak-Cyrus/arc-agi-3-graph-explorer" target="_blank" rel="noreferrer">GITHUB</a><a href="https://doi.org/10.5281/zenodo.24982382" target="_blank" rel="noreferrer">ZENODO DOI</a></footer>
