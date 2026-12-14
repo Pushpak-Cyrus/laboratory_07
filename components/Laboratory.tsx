@@ -109,7 +109,7 @@ export function Laboratory() {
   const [statusOpen, setStatusOpen] = useState(false);
   const [terminalOpen, setTerminalOpen] = useState(false);
   const [caseStudy, setCaseStudy] = useState(false);
-  const [activeProject, setActiveProject] = useState<"viriditas" | "arc-explorer">("viriditas");
+  const [caseStudyProject, setCaseStudyProject] = useState<"viriditas" | "arc-explorer">("viriditas");
   const [hasNavigated, setHasNavigated] = useState(false);
   const [showTerminalHint, setShowTerminalHint] = useState(false);
   const [trail, setTrail] = useState<string[]>(["ENTRY"]);
@@ -336,7 +336,7 @@ export function Laboratory() {
 
             <div ref={sectionRef}>
               {caseStudy ? (
-                activeProject === "viriditas" ? (
+                caseStudyProject === "viriditas" ? (
                   <Viriditas onBack={() => setCaseStudy(false)} />
                 ) : (
                   <ArcExplorer onBack={() => setCaseStudy(false)} />
@@ -345,6 +345,7 @@ export function Laboratory() {
                 <SectionView
                   section={section}
                   onCase={() => setCaseStudy(true)}
+                  onProjectCase={(project) => { setCaseStudyProject(project); setCaseStudy(true); }}
                   onNavigate={go}
                 />
               )}
@@ -825,10 +826,12 @@ function Header({
 function SectionView({
   section,
   onCase,
+  onProjectCase,
   onNavigate,
 }: {
   section: Section;
   onCase: () => void;
+  onProjectCase: (project: "viriditas" | "arc-explorer") => void;
   onNavigate: (section: Section) => void;
 }) {
   const [selectedStep, setSelectedStep] = useState(0);
@@ -1060,9 +1063,9 @@ function SectionView({
               </ul>
 
               {experiment.id === "viriditas" ? (
-                <button onClick={onCase}>OPEN CASE STUDY →</button>
+                <button onClick={() => onProjectCase("viriditas")}>OPEN CASE STUDY →</button>
               ) : (
-                <button onClick={() => { setActiveProject("arc-explorer"); onCase(); }}>OPEN CASE STUDY →</button>
+                <button onClick={() => onProjectCase("arc-explorer")}>OPEN CASE STUDY →</button>
               )}
             </motion.article>
           ))}
