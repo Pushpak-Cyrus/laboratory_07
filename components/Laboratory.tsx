@@ -109,6 +109,7 @@ export function Laboratory() {
   const [statusOpen, setStatusOpen] = useState(false);
   const [terminalOpen, setTerminalOpen] = useState(false);
   const [caseStudy, setCaseStudy] = useState(false);
+  const [activeProject, setActiveProject] = useState<"viriditas" | "arc-explorer">("viriditas");
   const [hasNavigated, setHasNavigated] = useState(false);
   const [showTerminalHint, setShowTerminalHint] = useState(false);
   const [trail, setTrail] = useState<string[]>(["ENTRY"]);
@@ -335,7 +336,11 @@ export function Laboratory() {
 
             <div ref={sectionRef}>
               {caseStudy ? (
-                <Viriditas onBack={() => setCaseStudy(false)} />
+                activeProject === "viriditas" ? (
+                  <Viriditas onBack={() => setCaseStudy(false)} />
+                ) : (
+                  <ArcExplorer onBack={() => setCaseStudy(false)} />
+                )
               ) : (
                 <SectionView
                   section={section}
@@ -1379,16 +1384,15 @@ function Viriditas({
       <motion.h2 style={{ overflow: "hidden" }} initial={{ clipPath: "inset(0% 100% 0% 0%)" }} animate={{ clipPath: "inset(0% 0% 0% 0%)" }} transition={{ ...(reduceMotion ? { duration: 0 } : { duration: 0.45, ease: [0.22, 1, 0.36, 1] }), delay: 0.08 }}>VIRIDITAS</motion.h2>
 
       <motion.p className="case-dek" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ ... (reduceMotion ? { duration: 0 } : { duration: 0.45, ease: [0.22, 1, 0.36, 1] }), delay: 0.12 }}>
-        An experimental agent that explores unseen interactive grid games by
-        building and searching a graph of observed states. The repository
-        documents the implementation, diagnostic oracle, reset-control failure,
-        and local evaluation results.
+        VIRIDITAS is a computer-vision research project. Its question,
+        dataset, preprocessing, label normalization, duplicate checks, and
+        model details will be documented here when project notes are supplied.
       </motion.p>
 
       <motion.div className="case-meta" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ ... (reduceMotion ? { duration: 0 } : { duration: 0.45, ease: [0.22, 1, 0.36, 1] }), delay: 0.16 }}>
-        <span>DOMAIN / INTERACTIVE REASONING</span>
-        <span>LANGUAGE / PYTHON</span>
-        <a href="https://github.com/Pushpak-Cyrus/arc-agi-3-graph-explorer" target="_blank" rel="noreferrer">SOURCE / GITHUB ↗</a>
+        <span>DOMAIN / COMPUTER VISION</span>
+        <span>STATE / DOCUMENTING</span>
+        <span>METHOD / IN REVIEW</span>
       </motion.div>
 
       <motion.div className="case-grid" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ ... (reduceMotion ? { duration: 0 } : { duration: 0.45, ease: [0.22, 1, 0.36, 1] }), delay: 0.2 }}>
@@ -1416,6 +1420,26 @@ function Viriditas({
       </motion.div>
     </motion.section>
   );
+}
+
+function ArcExplorer({ onBack }: { onBack: () => void }) {
+  const sections = [
+    ["THE QUESTION", "Can a general state graph help an agent explore unseen interactive grid games without game-specific strategies?"],
+    ["METHOD", "The agent represents observations as states and actions as graph edges. It tries untested actions, then replays known paths after resets to reach the shallowest frontier."],
+    ["DIAGNOSTIC ORACLE", "A breadth-first oracle clones game states to estimate short solution paths. It is a development diagnostic only; the evaluated agent never calls it."],
+    ["RESET BUG", "A control-flow issue could send repeated RESET actions before replaying to a frontier. It affected 8 of 25 games; correcting it increased the solved-game count from 3 to 5."],
+    ["25-GAME RESULTS", "On 25 cached layouts, with one seed per game and a 5,000-action budget, the default search solved the first level in 5 games. Mean scorecard: 0.0556%. With iterative deepening and widening, it also solved 5 games; mean scorecard: 0.0032%."],
+    ["LIMITATIONS", "All layouts were visible during development, so there is no clean held-out evaluation. Results are local, not competition results; there is one layout and one seed per game. The search-order change did not show an improvement in this run."],
+  ];
+  const reduceMotion = useReducedMotion();
+  return <motion.section className="case-study" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={reduceMotion ? { duration: 0 } : { duration: 0.45 }}>
+    <button className="back" onClick={onBack}>← RETURN TO EXPERIMENTS</button>
+    <p className="eyebrow">EXP_002 / CASE STUDY</p>
+    <h2>ARC-AGI-3<br />GRAPH EXPLORER</h2>
+    <p className="case-dek">A graph-based state-space explorer for ARC-AGI-3 interactive games. The project records both the method and its negative results.</p>
+    <div className="case-meta"><span>DOMAIN / INTERACTIVE REASONING</span><span>LANGUAGE / PYTHON</span><a href="https://github.com/Pushpak-Cyrus/arc-agi-3-graph-explorer" target="_blank" rel="noreferrer">SOURCE / GITHUB ↗</a><a href="https://doi.org/10.5281/zenodo.24982382" target="_blank" rel="noreferrer">EVIDENCE / ZENODO ↗</a></div>
+    <div className="case-grid">{sections.map(([title, body], index) => <article key={title}><span>0{index + 1}</span><h3>{title}</h3><p>{body}</p></article>)}</div>
+  </motion.section>;
 }
 
 function Terminal({
