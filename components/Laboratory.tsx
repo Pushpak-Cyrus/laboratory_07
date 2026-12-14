@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { useEffect, useRef, useState, type FormEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import {
   discoveryNodes,
   experiments,
@@ -224,12 +224,12 @@ export function Laboratory() {
     }
   }, [terminalOpen]);
 
-  const enterLab = () => {
+  const enterLab = useCallback(() => {
     setEntered(true);
     if (!window.location.hash) {
       window.history.pushState(null, "", `#${section}`);
     }
-  };
+  }, [section]);
 
   useEffect(() => {
     const handleKey = (event: KeyboardEvent) => {
@@ -262,7 +262,7 @@ export function Laboratory() {
     return () => {
       window.removeEventListener("keydown", handleKey);
     };
-  }, [entered]);
+  }, [entered, enterLab]);
 
   return (
     <main className="lab-shell">
